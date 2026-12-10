@@ -69,6 +69,9 @@ jobs:
               run: npm pkg set version=${{ needs.version.outputs.version }}
 
             - name: Build app
+              env:
+                  # Release notes and update checks inside the app read this fork's releases
+                  VITE_GITHUB_REPO: ${{ github.repository }}
               run: pnpm run build
 
             - name: Package

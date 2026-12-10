@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 
-export const GITHUB_RELEASES_URL = 'https://api.github.com/repos/jeffvli/feishin/releases';
+// Builds can point release notes and update checks at a fork, e.g. VITE_GITHUB_REPO=owner/repo
+export const GITHUB_REPO: string = import.meta.env.VITE_GITHUB_REPO || 'jeffvli/feishin';
+export const GITHUB_RELEASES_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases`;
 export const RELEASES_TO_FETCH = 30;
 
 export interface GitHubRelease {
