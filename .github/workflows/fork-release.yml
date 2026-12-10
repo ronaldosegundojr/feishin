@@ -50,9 +50,6 @@ jobs:
                           pnpm exec electron-builder --config electron-builder-fork.yml --publish never --win nsis:arm64 || echo "::warning::win arm64 build failed"
                           pnpm exec electron-builder --config electron-builder-fork.yml --publish never --win nsis:ia32 || echo "::warning::win ia32 build failed"
                           cp latest-x64.yml dist/latest.yml
-                    - os: macos-26
-                      name: macos
-                      cmd: pnpm exec electron-builder --config electron-builder-fork.yml --publish never --mac
                     - os: ubuntu-latest
                       name: linux
                       cmd: pnpm exec electron-builder --config electron-builder-fork.yml --publish never --linux AppImage deb
@@ -86,8 +83,6 @@ jobs:
                   if-no-files-found: error
                   path: |
                       dist/*.exe
-                      dist/*.dmg
-                      dist/*.zip
                       dist/*.AppImage
                       dist/*.deb
                       dist/*.blockmap
