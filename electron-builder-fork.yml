@@ -1,0 +1,9 @@
+# Fork build config (ronaldosegundojr/feishin). Extends the upstream config and only
+# changes where releases and auto-updates point, so upstream merges stay conflict-free.
+extends: ./electron-builder.yml
+publish:
+    provider: github
+    owner: ronaldosegundojr
+    repo: feishin
+    channel: latest
+    releaseType: release

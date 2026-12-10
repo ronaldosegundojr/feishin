@@ -1,0 +1,114 @@
+name: Fork Release
+
+# Builds installers from the current branch (normally `ronaldo`) and publishes them
+# as a GitHub release on this fork. Run it from the Actions tab.
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: 'Version (empty = <package.json version>-ronaldo.<run number>)'
+                required: false
+                type: string
+
+permissions:
+    contents: write
+
+env:
+    NODE_OPTIONS: --max-old-space-size=4096
+
+jobs:
+    version:
+        runs-on: ubuntu-latest
+        outputs:
+            version: ${{ steps.v.outputs.version }}
+        steps:
+            - uses: actions/checkout@v6
+            - id: v
+              shell: bash
+              run: |
+                  if [ -n "${{ inputs.version }}" ]; then
+                      VERSION="${{ inputs.version }}"
+                  else
+                      VERSION="$(node -p "require('./package.json').version.split('-')[0]")-ronaldo.${{ github.run_number }}"
+                  fi
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+    build:
+        needs: version
+        runs-on: ${{ matrix.os }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - os: windows-latest
+                      name: windows
+                      # One installer per arch. x64's latest.yml is the one kept for auto-update;
+                      # an arm64 or ia32 failure only warns, so it never blocks the x64 installer.
+                      cmd: |
+                          pnpm exec electron-builder --config electron-builder-fork.yml --publish never --win nsis:x64
+                          cp dist/latest.yml latest-x64.yml
+                          pnpm exec electron-builder --config electron-builder-fork.yml --publish never --win nsis:arm64 || echo "::warning::win arm64 build failed"
+                          pnpm exec electron-builder --config electron-builder-fork.yml --publish never --win nsis:ia32 || echo "::warning::win ia32 build failed"
+                          cp latest-x64.yml dist/latest.yml
+                    - os: macos-26
+                      name: macos
+                      cmd: pnpm exec electron-builder --config electron-builder-fork.yml --publish never --mac
+                    - os: ubuntu-latest
+                      name: linux
+                      cmd: pnpm exec electron-builder --config electron-builder-fork.yml --publish never --linux AppImage deb
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: pnpm/action-setup@v4
+
+            - name: Install dependencies
+              run: pnpm install
+
+            - name: Set version
+              shell: bash
+              run: npm pkg set version=${{ needs.version.outputs.version }}
+
+            - name: Build app
+              run: pnpm run build
+
+            - name: Package
+              shell: bash
+              env:
+                  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+              run: ${{ matrix.cmd }}
+
+            - uses: actions/upload-artifact@v5
+              with:
+                  name: dist-${{ matrix.name }}
+                  if-no-files-found: error
+                  path: |
+                      dist/*.exe
+                      dist/*.dmg
+                      dist/*.zip
+                      dist/*.AppImage
+                      dist/*.deb
+                      dist/*.blockmap
+                      dist/latest*.yml
+
+    release:
+        needs: [version, build]
+        # Publish whatever platforms built, even if one of them failed
+        if: ${{ !cancelled() && needs.version.result == 'success' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/download-artifact@v5
+              with:
+                  path: dist
+                  merge-multiple: true
+
+            - name: Create release
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  VERSION: ${{ needs.version.outputs.version }}
+              run: |
+                  ls -la dist
+                  gh release create "v$VERSION" dist/* \
+                      --repo "${{ github.repository }}" \
+                      --target "${{ github.sha }}" \
+                      --title "Feishin $VERSION" \
+                      --notes "Fork build from \`${{ github.ref_name }}\` ($GITHUB_SHA): upstream \`development\` plus the fork's own pull requests."

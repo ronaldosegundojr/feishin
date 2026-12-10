@@ -1,0 +1,24 @@
+name: Fork Sync
+
+# Keeps this fork's `development` identical to upstream jeffvli/feishin `development`
+# (same as the "Sync fork" button). Never touches `ronaldo` or the feature branches.
+# GITHUB_TOKEN cannot sync commits that change .github/workflows; if that happens, add a
+# fine-grained token with Contents + Workflows write as the FORK_SYNC_TOKEN secret,
+# or just click "Sync fork" on GitHub.
+on:
+    schedule:
+        - cron: '17 6 * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+jobs:
+    sync:
+        if: github.repository == 'ronaldosegundojr/feishin'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Sync development with upstream
+              env:
+                  GH_TOKEN: ${{ secrets.FORK_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
+              run: gh api --method POST "repos/${{ github.repository }}/merge-upstream" -f branch=development
