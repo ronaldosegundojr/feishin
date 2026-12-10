@@ -2,7 +2,16 @@ import { openContextModal } from '@mantine/modals';
 import { useIsFetching, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { motion } from 'motion/react';
-import { createContext, memo, MouseEvent, useCallback, useContext, useMemo, useState } from 'react';
+import {
+    createContext,
+    memo,
+    MouseEvent,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { generatePath, Link } from 'react-router';
 
@@ -518,9 +527,10 @@ const useSidebarPlaylistItems = (scope: 'owned' | 'shared') => {
             .map((id) => idMap.get(id))
             .filter((it): it is Playlist => it !== undefined);
 
-        // Append any new items that weren't in saved order
+        // New playlists (not in the saved order yet) go on top
         const remaining = scopedPlaylistItems.filter((it) => !playlistOrder.includes(it.id));
-        return [...ordered, ...remaining];
+        if (playlistOrder.length === 0) return remaining;
+        return [...remaining, ...ordered];
     }, [
         playlistsQuery.data?.items,
         scope,
@@ -530,6 +540,14 @@ const useSidebarPlaylistItems = (scope: 'owned' | 'shared') => {
         playlistOrder,
         filterRegex,
     ]);
+
+    // Remember the current order so a playlist created later is detected as new and stays on top
+    useEffect(() => {
+        if (!sidebarPlaylistSorting || !items?.length) return;
+        if (items.some((it) => !playlistOrder.includes(it.id))) {
+            setPlaylistOrder(items.map((it) => it.id));
+        }
+    }, [items, playlistOrder, setPlaylistOrder, sidebarPlaylistSorting]);
 
     const handleReorder = (
         sourceIds: string[],
