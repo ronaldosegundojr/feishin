@@ -1,0 +1,28 @@
+.container {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.note {
+    flex: 0 0 auto;
+    padding: var(--theme-spacing-xs) var(--theme-spacing-sm);
+}
+
+.list {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.empty {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: var(--theme-spacing-lg);
+}

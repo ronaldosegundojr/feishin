@@ -835,6 +835,10 @@
             "spokenWord": "Spoken Word"
         }
     },
+    "search": {
+        "tolerantResults": "No exact matches. Showing the closest results for \"{{query}}\"",
+        "tolerantResultsCapped": "No exact matches. Showing the closest results for \"{{query}}\". Some results may be missing"
+    },
     "setting": {
         "autoDJ": "Auto DJ",
         "autoDJ_itemCount": "Item count",
