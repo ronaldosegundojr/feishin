@@ -1,0 +1,11 @@
+{
+    "name": "feishin-mobile",
+    "private": true,
+    "description": "Fork-only Android wrapper (Capacitor) around the Feishin web build. Not part of upstream.",
+    "devDependencies": {
+        "@capacitor/android": "^7.4.0",
+        "@capacitor/assets": "^3.0.5",
+        "@capacitor/cli": "^7.4.0",
+        "@capacitor/core": "^7.4.0"
+    }
+}

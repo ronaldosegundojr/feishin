@@ -1,0 +1,11 @@
+{
+    "appId": "io.github.ronaldosegundojr.feishin",
+    "appName": "Feishin",
+    "webDir": "www",
+    "server": {
+        "androidScheme": "http"
+    },
+    "android": {
+        "allowMixedContent": true
+    }
+}
