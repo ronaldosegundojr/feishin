@@ -760,6 +760,17 @@
         }
     },
     "player": {
+        "visualizerButton": {
+            "title": "Visualizations",
+            "tooltip": "Visualizations (right-click for options)",
+            "enableWebAudio": "Visualizations need Web Audio playback. Turn it on now?",
+            "style": "Style",
+            "butterchurn": "MilkDrop (Butterchurn)",
+            "audiomotion": "Bars and waves (audioMotion)",
+            "cyclePresets": "Change effect automatically",
+            "randomPresets": "Random effects",
+            "settings": "Visualizer settings"
+        },
         "addLast": "Last",
         "addNext": "Next",
         "addLastShuffled": "Last (shuffled)",
@@ -850,6 +861,7 @@
         "tolerantResultsCapped": "No exact matches. Showing the closest results for \"{{query}}\". Some results may be missing"
     },
     "setting": {
+        "showVisualizerButton": "Show visualizations button in the player bar",
         "autoDJ": "Auto DJ",
         "autoDJ_itemCount": "Item count",
         "autoDJ_itemCount_description": "The number of items attempted to be added to the queue",

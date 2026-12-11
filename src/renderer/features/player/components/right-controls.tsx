@@ -1,3 +1,4 @@
+import { closeAllModals, openModal } from '@mantine/modals';
 import { t } from 'i18next';
 import { useCallback, useEffect, useMemo, useState, WheelEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +10,7 @@ import { PlayerConfig } from '/@/renderer/features/player/components/player-conf
 import { CustomPlayerbarSlider } from '/@/renderer/features/player/components/playerbar-slider';
 import { SleepTimerButton } from '/@/renderer/features/player/components/sleep-timer-button';
 import { usePlayer } from '/@/renderer/features/player/context/player-context';
+import { openVisualizerSettingsModal } from '/@/renderer/features/player/utils/open-visualizer-settings-modal';
 import { useAudioDevices } from '/@/renderer/features/settings/components/playback/audio-settings';
 import {
     ListConfigBooleanControl,
@@ -34,9 +36,11 @@ import {
     usePlayerSong,
     usePlayerVolume,
     useSetFullScreenPlayerStore,
+    useSettingsStore,
     useSettingsStoreActions,
     useShowFavorites,
     useShowRatings,
+    useShowVisualizerButton,
     useSidebarRightExpanded,
     useSideQueueType,
     useVolumeWheelStep,
@@ -46,8 +50,10 @@ import { useFullScreenPlayerStoreActions } from '/@/renderer/store/full-screen-p
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
 import { Button } from '/@/shared/components/button/button';
 import { ContextMenu } from '/@/shared/components/context-menu/context-menu';
+import { DropdownMenu } from '/@/shared/components/dropdown-menu/dropdown-menu';
 import { Flex } from '/@/shared/components/flex/flex';
 import { Group } from '/@/shared/components/group/group';
+import { ConfirmModal } from '/@/shared/components/modal/modal';
 import { NumberInput } from '/@/shared/components/number-input/number-input';
 import { Paper } from '/@/shared/components/paper/paper';
 import { Popover } from '/@/shared/components/popover/popover';
@@ -56,6 +62,7 @@ import { SegmentedControl } from '/@/shared/components/segmented-control/segment
 import { Select } from '/@/shared/components/select/select';
 import { Slider } from '/@/shared/components/slider/slider';
 import { Stack } from '/@/shared/components/stack/stack';
+import { Text } from '/@/shared/components/text/text';
 import { useMediaQuery } from '/@/shared/hooks/use-media-query';
 import { useThrottledCallback } from '/@/shared/hooks/use-throttled-callback';
 import { useThrottledValue } from '/@/shared/hooks/use-throttled-value';
@@ -88,6 +95,7 @@ const calculateVolumeDown = (volume: number, volumeWheelStep: number) => {
 export const RightControls = () => {
     const showRatings = useShowRatings();
     const showFavorites = useShowFavorites();
+    const showVisualizerButton = useShowVisualizerButton();
     const playbackType = usePlaybackType();
     return (
         <Flex align="flex-end" direction="column" h="100%" px="1rem" py="0.5rem">
@@ -99,6 +107,7 @@ export const RightControls = () => {
                 <DlnaCastButton />
                 <SleepTimerButton />
                 <PlayerConfig />
+                {showVisualizerButton && <VisualizerButton />}
                 <LyricsButton />
                 {showFavorites && <FavoriteButton />}
                 <QueueButton />
@@ -381,6 +390,135 @@ const QueueButton = () => {
             }}
             opened={popoverOpened}
         />
+    );
+};
+
+const VisualizerButton = () => {
+    const { t } = useTranslation();
+    const { expanded, visualizerExpanded, visualizerReturnToPlayer } = useFullScreenPlayerStore();
+    const { setStore } = useFullScreenPlayerStoreActions();
+    const { webAudio } = usePlaybackSettings();
+    const visualizerType = useSettingsStore((state) => state.visualizer.type);
+    const cyclePresets = useSettingsStore((state) => state.visualizer.butterchurn.cyclePresets);
+    const randomizeNextPreset = useSettingsStore(
+        (state) => state.visualizer.butterchurn.randomizeNextPreset,
+    );
+    const { setSettings } = useSettingsStoreActions();
+    const [menuOpened, setMenuOpened] = useState(false);
+
+    const openVisualizer = () =>
+        setStore({ expanded: false, visualizerExpanded: true, visualizerReturnToPlayer: expanded });
+
+    const handleToggle = () => {
+        if (visualizerExpanded) {
+            setStore({
+                expanded: visualizerReturnToPlayer,
+                visualizerExpanded: false,
+                visualizerReturnToPlayer: false,
+            });
+            return;
+        }
+
+        if (!webAudio) {
+            // Visualizers read the Web Audio graph, so offer to turn it on first
+            openModal({
+                children: (
+                    <ConfirmModal
+                        onConfirm={() => {
+                            setSettings({ playback: { webAudio: true } });
+                            closeAllModals();
+                            openVisualizer();
+                        }}
+                    >
+                        <Text>{t('player.visualizerButton.enableWebAudio')}</Text>
+                    </ConfirmModal>
+                ),
+                title: t('player.visualizerButton.title'),
+            });
+            return;
+        }
+
+        openVisualizer();
+    };
+
+    return (
+        <DropdownMenu onChange={setMenuOpened} opened={menuOpened} position="top">
+            <DropdownMenu.Target>
+                {/* Real DOM node: ActionIcon's Tooltip wrapper does not forward the menu ref */}
+                <div style={{ alignItems: 'center', display: 'flex' }}>
+                    <ActionIcon
+                        icon="audioLines"
+                        iconProps={{
+                            color: visualizerExpanded ? 'primary' : undefined,
+                            size: 'lg',
+                        }}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            setMenuOpened(false);
+                            handleToggle();
+                        }}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setMenuOpened(true);
+                        }}
+                        role="button"
+                        size="sm"
+                        tooltip={{
+                            label: t('player.visualizerButton.tooltip'),
+                            openDelay: 0,
+                        }}
+                        variant="subtle"
+                    />
+                </div>
+            </DropdownMenu.Target>
+            <DropdownMenu.Dropdown>
+                <DropdownMenu.Label>{t('player.visualizerButton.style')}</DropdownMenu.Label>
+                <DropdownMenu.Item
+                    isSelected={visualizerType === 'butterchurn'}
+                    onClick={() => setSettings({ visualizer: { type: 'butterchurn' } })}
+                >
+                    {t('player.visualizerButton.butterchurn')}
+                </DropdownMenu.Item>
+                <DropdownMenu.Item
+                    isSelected={visualizerType === 'audiomotionanalyzer'}
+                    onClick={() => setSettings({ visualizer: { type: 'audiomotionanalyzer' } })}
+                >
+                    {t('player.visualizerButton.audiomotion')}
+                </DropdownMenu.Item>
+                {visualizerType === 'butterchurn' && (
+                    <>
+                        <DropdownMenu.Divider />
+                        <DropdownMenu.Item
+                            isSelected={cyclePresets}
+                            onClick={() =>
+                                setSettings({
+                                    visualizer: { butterchurn: { cyclePresets: !cyclePresets } },
+                                })
+                            }
+                        >
+                            {t('player.visualizerButton.cyclePresets')}
+                        </DropdownMenu.Item>
+                        <DropdownMenu.Item
+                            isSelected={randomizeNextPreset}
+                            onClick={() =>
+                                setSettings({
+                                    visualizer: {
+                                        butterchurn: { randomizeNextPreset: !randomizeNextPreset },
+                                    },
+                                })
+                            }
+                        >
+                            {t('player.visualizerButton.randomPresets')}
+                        </DropdownMenu.Item>
+                    </>
+                )}
+                <DropdownMenu.Divider />
+                <DropdownMenu.Item onClick={openVisualizerSettingsModal}>
+                    {t('player.visualizerButton.settings')}
+                </DropdownMenu.Item>
+            </DropdownMenu.Dropdown>
+        </DropdownMenu>
     );
 };
 

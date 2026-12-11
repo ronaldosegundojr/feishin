@@ -28,6 +28,7 @@ import {
     useSettingsStoreActions,
     useShowLyricsInSidebar,
     useShowQueueInSidebar,
+    useShowVisualizerButton,
     useShowVisualizerInSidebar,
 } from '/@/renderer/store/settings.store';
 import { ActionIcon } from '/@/shared/components/action-icon/action-icon';
@@ -50,6 +51,7 @@ export const PlayerConfig = () => {
     const showLyricsInSidebar = useShowLyricsInSidebar();
     const showQueueInSidebar = useShowQueueInSidebar();
     const showVisualizerInSidebar = useShowVisualizerInSidebar();
+    const showVisualizerButton = useShowVisualizerButton();
     const combinedLyricsAndVisualizer = useCombinedLyricsAndVisualizer();
     const { transitionType } = usePlayerProperties();
 
@@ -184,6 +186,22 @@ export const PlayerConfig = () => {
                         onChange={(value) => {
                             setSettings({
                                 general: {
+                                    showVisualizerButton: value,
+                                },
+                            });
+                        }}
+                        value={showVisualizerButton}
+                    />
+                ),
+                id: 'showVisualizerButton',
+                label: t('setting.showVisualizerButton'),
+            },
+            {
+                component: (
+                    <ListConfigBooleanControl
+                        onChange={(value) => {
+                            setSettings({
+                                general: {
                                     combinedLyricsAndVisualizer: value,
                                 },
                             });
@@ -200,6 +218,7 @@ export const PlayerConfig = () => {
             setSettings,
             showLyricsInSidebar,
             showQueueInSidebar,
+            showVisualizerButton,
             showVisualizerInSidebar,
             t,
         ],

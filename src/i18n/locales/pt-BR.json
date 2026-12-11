@@ -268,6 +268,7 @@
         }
     },
     "setting": {
+        "showVisualizerButton": "Mostrar botão de visualizações na barra do player",
         "discordIdleStatus_description": "Quando ativado, atualiza o status enquanto o player está ocioso",
         "discordUpdateInterval_description": "O tempo em segundos entre cada atualização (mínimo 15 segundos)",
         "playButtonBehavior_description": "Define o comportamento padrão do botão play ao adicionar músicas à fila",
@@ -838,6 +839,17 @@
         "explicitStatus": "$t(common.explicitStatus)"
     },
     "player": {
+        "visualizerButton": {
+            "title": "Visualizações",
+            "tooltip": "Visualizações (clique direito para opções)",
+            "enableWebAudio": "As visualizações precisam do áudio da web ligado. Ligar agora?",
+            "style": "Estilo",
+            "butterchurn": "MilkDrop (Butterchurn)",
+            "audiomotion": "Barras e ondas (audioMotion)",
+            "cyclePresets": "Trocar de efeito automaticamente",
+            "randomPresets": "Efeitos aleatórios",
+            "settings": "Configurações do visualizador"
+        },
         "playbackFetchNoResults": "Nenhuma música encontrada",
         "playbackFetchInProgress": "Carregando músicas…",
         "skip_forward": "Avançar",

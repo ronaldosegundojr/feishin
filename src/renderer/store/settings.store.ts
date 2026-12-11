@@ -570,6 +570,7 @@ export const GeneralSettingsSchema = z.object({
     showLyricsInSidebar: z.boolean(),
     showQueueInSidebar: z.boolean(),
     showRatings: z.boolean(),
+    showVisualizerButton: z.boolean(),
     showVisualizerInSidebar: z.boolean(),
     sidebarCollapsedNavigation: z.boolean(),
     sidebarCollapseShared: z.boolean(),
@@ -1407,6 +1408,7 @@ const initialState: SettingsState = {
         showLyricsInSidebar: true,
         showQueueInSidebar: true,
         showRatings: true,
+        showVisualizerButton: true,
         showVisualizerInSidebar: true,
         sidebarCollapsedNavigation: true,
         sidebarCollapseShared: false,
@@ -3221,6 +3223,9 @@ export const useShowQueueInSidebar = () =>
 
 export const useShowVisualizerInSidebar = () =>
     useSettingsStore((state) => state.general.showVisualizerInSidebar, shallow);
+
+export const useShowVisualizerButton = () =>
+    useSettingsStore((state) => state.general.showVisualizerButton, shallow);
 
 export const useAutoDJSettings = () => useSettingsStore((store) => store.autoDJ, shallow);
 
