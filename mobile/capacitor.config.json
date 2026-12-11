@@ -6,6 +6,15 @@
         "androidScheme": "http"
     },
     "android": {
-        "allowMixedContent": true
+        "allowMixedContent": true,
+        "adjustMarginsForEdgeToEdge": "force"
+    },
+    "backgroundColor": "#000000",
+    "plugins": {
+        "StatusBar": {
+            "backgroundColor": "#000000",
+            "overlaysWebView": false,
+            "style": "DARK"
+        }
     }
 }
